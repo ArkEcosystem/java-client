@@ -2,6 +2,7 @@ package org.arkecosystem.client.http;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,6 +46,16 @@ class DotHelperTest {
         assertEquals("7 Michigan St", newMap.get("address.street"));
         assertEquals("Jersey", newMap.get("address.city"));
         assertEquals("value", newMap.get("level1.level2.level3"));
+    }
+
+    @Test
+    void nullMapToDot() {
+        assertTrue(DotHelper.toDot(null).isEmpty());
+    }
+
+    @Test
+    void emptyMapToDot() {
+        assertTrue(DotHelper.toDot(new HashMap<>()).isEmpty());
     }
 
     @Test
