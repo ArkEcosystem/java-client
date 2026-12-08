@@ -1,42 +1,37 @@
 package org.arkecosystem.client.api;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import org.arkecosystem.client.http.Client;
 
-public class Blocks implements SupportsParams<Blocks> {
-    private final Client client;
-
-    private final Map<String, Object> params = new LinkedHashMap<>();
-
+public class Blocks extends AbstractResource implements SupportsParams<Blocks> {
     public Blocks(Client client) {
-        this.client = client;
+        super(client);
     }
 
     @Override
     public Blocks param(String name, Object value) {
-        params.put(name, value);
+        addParam(name, value);
         return this;
     }
 
     public Map<String, Object> all() throws IOException {
-        return this.client.get("blocks", params);
+        return getWithParams("blocks");
     }
 
     public Map<String, Object> first() throws IOException {
-        return this.client.get("blocks/first");
+        return get("blocks/first");
     }
 
     public Map<String, Object> last() throws IOException {
-        return this.client.get("blocks/last");
+        return get("blocks/last");
     }
 
     public Map<String, Object> show(String id) throws IOException {
-        return this.client.get("blocks/" + id);
+        return get("blocks/" + id);
     }
 
     public Map<String, Object> transactions(String id) throws IOException {
-        return this.client.get("blocks/" + id + "/transactions", params);
+        return getWithParams("blocks/" + id + "/transactions");
     }
 }
