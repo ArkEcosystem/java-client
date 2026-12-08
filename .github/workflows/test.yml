@@ -82,3 +82,9 @@ jobs:
                 with:
                     token: ${{ secrets.CODECOV_TOKEN }}
                     files: build/reports/jacoco/test/jacocoTestReport.xml
+
+            -   name: Verify Coverage
+                run: >-
+                    ./gradlew jacocoTestCoverageVerification
+                    -PtestJavaVersion=${{ matrix.java }}
+                    -Porg.gradle.java.installations.paths=${{ steps.test-java.outputs.path }}
