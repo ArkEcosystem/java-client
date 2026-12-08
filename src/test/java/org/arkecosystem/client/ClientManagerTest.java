@@ -84,6 +84,54 @@ public class ClientManagerTest {
     }
 
     @Test
+    public void connectDefaultClient() {
+        ClientManager manager = new ClientManager();
+        ArkClient client = manager.connect("dummy");
+
+        assertSame(client, manager.getClients().get("main"));
+        assertSame(client, manager.client());
+    }
+
+    @Test
+    public void clientUsesDefaultClientWhenNameIsEmpty() {
+        ClientManager manager = new ClientManager();
+        ArkClient client = manager.connect("dummy");
+
+        assertSame(client, manager.client(""));
+    }
+
+    @Test
+    public void clientUsesCustomDefaultClient() {
+        ClientManager manager = new ClientManager();
+        ArkClient client = manager.connect("dummy", "dummy-client");
+        manager.setDefaultClient("dummy-client");
+
+        assertSame(client, manager.client());
+    }
+
+    @Test
+    public void disconnectDefaultClient() {
+        ClientManager manager = new ClientManager();
+        manager.connect("dummy");
+        manager.connect("dummy", "dummy-client");
+
+        manager.disconnect();
+
+        assertFalse(manager.getClients().containsKey("main"));
+        assertTrue(manager.getClients().containsKey("dummy-client"));
+    }
+
+    @Test
+    public void disconnectUsesDefaultClientWhenNameIsEmpty() {
+        ClientManager manager = new ClientManager();
+        manager.connect("dummy");
+
+        manager.disconnect("");
+
+        assertEquals(0, manager.getClients().size());
+    }
+
+    @Test
     public void getClients() {
         ClientManager manager = new ClientManager();
 
