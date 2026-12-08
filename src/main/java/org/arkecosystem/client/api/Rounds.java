@@ -1,32 +1,29 @@
 package org.arkecosystem.client.api;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import org.arkecosystem.client.http.Client;
 
-public class Rounds {
-    private final Client client;
-    private final Map<String, Object> params = new LinkedHashMap<>();
-
+public class Rounds extends AbstractResource implements SupportsParams<Rounds> {
     public Rounds(Client client) {
-        this.client = client;
+        super(client);
     }
 
+    @Override
     public Rounds param(String name, Object value) {
-        params.put(name, value);
+        addParam(name, value);
         return this;
     }
 
     public Map<String, Object> delegates(int id) throws IOException {
-        return this.client.get("rounds/" + id + "/delegates");
+        return get("rounds/" + id + "/delegates");
     }
 
     public Map<String, Object> all() throws IOException {
-        return this.client.get("rounds", params);
+        return getWithParams("rounds");
     }
 
     public Map<String, Object> show(int roundId) throws IOException {
-        return this.client.get("rounds/" + roundId);
+        return get("rounds/" + roundId);
     }
 }
