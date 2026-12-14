@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
     id 'signing'
     id 'jacoco'
-    id 'com.diffplug.spotless' version '6.25.0'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = 'org.arkecosystem'
@@ -27,36 +27,51 @@ configurations {
 }
 
 dependencies {
-    implementation 'com.squareup.okhttp3:okhttp:4.8.1'
-    implementation 'com.squareup.okhttp3:mockwebserver:4.9.0'
-    implementation 'com.google.code.gson:gson:2.8.6'
+    // okhttp-jvm rather than okhttp, as the okhttp jar is empty for Maven consumers
+    implementation 'com.squareup.okhttp3:okhttp-jvm:5.5.1'
+    implementation 'com.google.code.gson:gson:2.15.0'
 
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.7.2'
-    testImplementation 'org.hamcrest:hamcrest-library:2.2'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.7.2'
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.hamcrest:hamcrest:3.0'
+    testImplementation 'com.squareup.okhttp3:mockwebserver3:5.5.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    integrationImplementation 'org.junit.jupiter:junit-jupiter-api:5.7.2'
-    integrationImplementation 'org.junit.jupiter:junit-jupiter-engine:5.7.2'
-    integrationImplementation 'org.hamcrest:hamcrest-library:2.2'
-    integrationCompileOnly 'org.slf4j:slf4j-api:1.7.32'
-    integrationRuntimeOnly 'org.slf4j:slf4j-simple:1.7.32'
+    integrationImplementation platform('org.junit:junit-bom:6.1.3')
+    integrationImplementation 'org.junit.jupiter:junit-jupiter'
+    integrationImplementation 'org.hamcrest:hamcrest:3.0'
     integrationImplementation 'com.github.rholder:guava-retrying:2.0.0'
-    integrationImplementation 'cash.z.ecc.android:kotlin-bip39:1.0.2'
+    integrationImplementation 'cash.z.ecc.android:kotlin-bip39:1.0.9'
+    integrationCompileOnly 'org.slf4j:slf4j-api:2.0.20'
+    integrationRuntimeOnly 'org.slf4j:slf4j-simple:2.0.20'
+    integrationRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
     withJavadocJar()
     withSourcesJar()
 }
 
-test {
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+javadoc {
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+tasks.withType(Test).configureEach {
     useJUnitPlatform()
+}
+
+test {
     testLogging {
         events 'PASSED', 'FAILED', 'SKIPPED'
     }
+}
+
+jacoco {
+    toolVersion = '0.8.16'
 }
 
 jacocoTestReport {
@@ -73,14 +88,18 @@ spotless {
             include 'src/test/**/*.java'
             exclude '**/build/**'
         }
-        googleJavaFormat('1.17.0').aosp() 
+        googleJavaFormat('2.0.0').aosp()
         removeUnusedImports()
     }
 }
 
-task formatCode(dependsOn: ['spotlessApply'])
+tasks.register('formatCode') {
+    dependsOn 'spotlessApply'
+}
 
-build.dependsOn 'spotlessApply'
+tasks.named('build') {
+    dependsOn 'spotlessApply'
+}
 
 tasks.register('integrationTest', Test) {
     description = 'Runs integration tests.'
@@ -89,12 +108,10 @@ tasks.register('integrationTest', Test) {
     testClassesDirs = sourceSets.integration.output.classesDirs
     classpath = sourceSets.integration.runtimeClasspath
     shouldRunAfter test
-
-    useJUnitPlatform()
 }
 
 wrapper {
-    gradleVersion = '8.4.1'
+    gradleVersion = '9.9.3'
 }
 
 publishing {
@@ -167,7 +184,7 @@ publishing {
 
 signing {
     // Only sign when publishing to remote repository
-    required { gradle.taskGraph.hasTask("publish") && !gradle.taskGraph.hasTask("publishToMavenLocal") }
+    required = { gradle.taskGraph.hasTask("publish") && !gradle.taskGraph.hasTask("publishToMavenLocal") }
 
     def signingKey = findProperty("signingKey")
     def signingPassword = findProperty("signingPassword")
