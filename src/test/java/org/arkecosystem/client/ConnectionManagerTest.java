@@ -2,6 +2,8 @@ package org.arkecosystem.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashMap;
 import org.arkecosystem.client.api.Api;
@@ -40,6 +42,49 @@ public class ConnectionManagerTest {
         Connection connection = manager.connection("main");
         assertNotNull(connection);
         assertEquals(Api.class, connection.api().getClass());
+    }
+
+    @Test
+    public void shouldThrowIfConnectionAlreadyExists() {
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("host", "dummy");
+
+        ConnectionManager manager = new ConnectionManager();
+        manager.connect(map);
+
+        assertThrows(IllegalArgumentException.class, () -> manager.connect(map));
+    }
+
+    @Test
+    public void shouldThrowIfConnectionDoesNotExist() {
+        ConnectionManager manager = new ConnectionManager();
+
+        assertThrows(IllegalArgumentException.class, () -> manager.connection("missing"));
+    }
+
+    @Test
+    public void connectionUsesDefaultConnection() {
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("host", "dummy");
+
+        ConnectionManager manager = new ConnectionManager();
+        Connection connection = manager.connect(map, "dummy");
+        manager.setDefaultConnection("dummy");
+
+        assertSame(connection, manager.connection());
+        assertSame(connection, manager.connection(""));
+    }
+
+    @Test
+    public void disconnectUsesDefaultConnectionWhenNameIsEmpty() {
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("host", "dummy");
+
+        ConnectionManager manager = new ConnectionManager();
+        manager.connect(map);
+        manager.disconnect("");
+
+        assertEquals(0, manager.getConnections().size());
     }
 
     @Test
