@@ -28,9 +28,7 @@ public class Client {
         HttpUrl.Builder httpBuilder = HttpUrl.parse(buildUrl(url)).newBuilder();
 
         for (Map.Entry<String, String> entry : DotHelper.toDot(params).entrySet()) {
-            if (entry.getValue() != null) {
-                httpBuilder.addQueryParameter(entry.getKey(), entry.getValue().toString());
-            }
+            httpBuilder.addQueryParameter(entry.getKey(), entry.getValue());
         }
 
         Request request =
