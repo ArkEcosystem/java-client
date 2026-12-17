@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 class DotHelper {
+    private DotHelper() {}
+
     public static Map<String, String> toDot(Map<String, Object> params) {
         if (params == null || params.isEmpty()) {
             return Collections.emptyMap();

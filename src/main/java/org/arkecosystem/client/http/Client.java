@@ -27,9 +27,7 @@ public class Client {
         HttpUrl.Builder httpBuilder = HttpUrl.parse(this.host + url).newBuilder();
 
         for (Map.Entry<String, String> entry : DotHelper.toDot(params).entrySet()) {
-            if (entry.getValue() != null) {
-                httpBuilder.addQueryParameter(entry.getKey(), entry.getValue().toString());
-            }
+            httpBuilder.addQueryParameter(entry.getKey(), entry.getValue());
         }
 
         Request request =
@@ -44,7 +42,7 @@ public class Client {
     }
 
     public Map<String, Object> post(String url, Map<String, Object> payload) throws IOException {
-        RequestBody body = RequestBody.create(JSON, new Gson().toJson(payload));
+        RequestBody body = RequestBody.create(new Gson().toJson(payload), JSON);
         Request request = new Request.Builder().url(this.host + url).post(body).build();
         Response response = client.newCall(request).execute();
         return new Gson().fromJson(response.body().string(), Map.class);

@@ -1,6 +1,6 @@
 package org.arkecosystem.client;
 
-import static junit.framework.TestCase.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.HashMap;
 import org.junit.jupiter.api.Test;
