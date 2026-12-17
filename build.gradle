@@ -11,7 +11,7 @@ plugins {
 }
 
 group = 'org.arkecosystem'
-version = '2.0.0'
+version = '3.0.0'
 
 repositories {
     mavenLocal()
@@ -44,7 +44,7 @@ dependencies {
     integrationImplementation platform('org.junit:junit-bom:5.14.5')
     integrationImplementation 'org.junit.jupiter:junit-jupiter'
     integrationImplementation 'org.hamcrest:hamcrest:3.0'
-    integrationImplementation 'org.arkecosystem:crypto:2.0.0'
+    integrationImplementation 'org.arkecosystem:crypto:3.0.0'
     integrationImplementation 'com.github.rholder:guava-retrying:2.0.0'
     integrationImplementation 'cash.z.ecc.android:kotlin-bip39:1.0.9'
     integrationCompileOnly 'org.slf4j:slf4j-api:2.0.20'
